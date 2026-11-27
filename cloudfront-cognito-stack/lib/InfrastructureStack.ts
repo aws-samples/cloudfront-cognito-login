@@ -318,6 +318,11 @@ export class InfrastructureStack extends cdk.Stack {
     });
 
 
+    // Cognito authorizer so the Lambda gets the caller's verified claims
+    const premiumAuthorizer = new apigw.CognitoUserPoolsAuthorizer(this, 'PremiumAuthorizer', {
+      cognitoUserPools: [userPool],
+    });
+
     // Create api gateway with the lambda function as the endpoint
     const api = new apigw.LambdaRestApi(this, 'AddUserToPremiumEndpoint1', {
       handler: addPremiumUserFunction,
@@ -328,7 +333,8 @@ export class InfrastructureStack extends cdk.Stack {
         allowMethods: [ 'POST']
       },
       defaultMethodOptions: {
-        authorizationType: apigw.AuthorizationType.IAM,
+        authorizationType: apigw.AuthorizationType.COGNITO,
+        authorizer: premiumAuthorizer,
       }  
     });
     api.root.addMethod("POST");

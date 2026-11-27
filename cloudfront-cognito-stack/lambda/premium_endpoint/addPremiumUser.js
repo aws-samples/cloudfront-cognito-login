@@ -5,10 +5,15 @@ exports.handler = (event, context, callback) => {
   console.log('request:', JSON.stringify(event, undefined, 2));
 
   var premiumGroupName = process.env.premiumGroupName
-  var username = event.username
-  if(username == "" || username == undefined){
-    var body = JSON.parse(event.body, undefined, 2)
-    username = body.username
+  // Only trust the username from the verified Cognito token, never the request body.
+  var claims = (event.requestContext && event.requestContext.authorizer && event.requestContext.authorizer.claims) || {}
+  var username = claims['cognito:username'] || claims.username
+  if (!username) {
+    return callback(null, {
+      statusCode: 401,
+      headers: { 'Content-Type': 'text/plain' },
+      body: 'Unauthorized.\n',
+    });
   }
   var params = {
     GroupName: premiumGroupName,

@@ -54,6 +54,8 @@ Once you have a user added to your User Pool, you can add that user to a premium
 }
 ```
 
+> **Security note:** The API uses a Cognito User Pools authorizer. The Lambda adds only the signed-in caller (taken from the verified token claims) to the premium group and ignores any `username` in the request body. Callers must send their Cognito ID token in the `Authorization` header.
+
 ## How to redirect to your own website
 This solution includes an example angular static website, hosted in s3 behind cloudfront. The website code is stored under `cloudfront-cognito-stack/static-site`. If you want to use your own code, you need to do a few things:
 * Within BuildAndDeploy scripts, edit the website path and any build commands needed.
